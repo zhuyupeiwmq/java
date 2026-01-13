@@ -3,6 +3,7 @@ package thread;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Demonstrates OOM risk: thread pool + large ThreadLocal values + no remove().
@@ -50,8 +51,10 @@ public class ThreadLocalLeakDemo {
         }
 
         ready.await();
-        System.out.println("All workers allocated ThreadLocal values. Process will keep running for holdMs.");
-        // Intentionally do not shutdown immediately; we want worker threads to stay alive.
+        System.out.println("All workers allocated ThreadLocal values. Holding for holdMs, then shutting down.");
+        pool.shutdown();
+        // Ensure the process exits once tasks complete (holdMs controls how long values stay reachable).
+        pool.awaitTermination(holdMs + 5000, TimeUnit.MILLISECONDS);
     }
 }
 
